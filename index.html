@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>90 Miles</title>
+<title>Miamillion</title>
 <meta name="claude:search" content="A Miami trivia driving game. New questions each day. Players answer seven local prompts in 25 seconds each, and more common answers pass more traffic on an illustrated drive from Aventura through Miami and down US-1 to the Southernmost Point buoy in Key West. A rolling odometer above the car counts the miles after each answer, and scores come as miles and an emoji row to copy. Similar to guess-the-popular-answer games such as Family Feud.">
 <meta name="description" content="Seven Miami questions a day. Say what most of Miami would say, pass the traffic, and make it to the buoy.">
-<meta property="og:title" content="90 Miles"><meta property="og:description" content="Seven Miami questions a day. Say what most of Miami would say, pass the traffic, and make it to the buoy.">
+<meta property="og:title" content="Miamillion"><meta property="og:description" content="Seven Miami questions a day. Say what most of Miami would say, pass the traffic, and make it to the buoy.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://chriswinch17-bot.github.io/90-miles/"><meta property="og:image" content="https://chriswinch17-bot.github.io/90-miles/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Miamillion: a driver in sunglasses waving from an orange car in front of a Miami sunset">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#5a2a9c">
 <link rel="icon" href="icon.png?v=2"><link rel="apple-touch-icon" href="icon.png?v=2">
@@ -230,7 +230,7 @@ function hud(){const n=S.res.length;$('boxes').hidden=S.phase==='start';if($('bo
 const DALE=`<b>¡Dale!</b><svg viewBox="0 0 118 138" aria-hidden="true"><path d="M3 138c1-22 15-31 35-34h42c20 3 34 12 35 34Z" fill="#17141f"/><path d="M42 102h34l-17 34Z" fill="#fff"/><path d="m54 108 5-4 5 4-2 5 4 25H52l4-25Z" fill="#17141f"/><path d="m38 104 4-3 17 35-9 2ZM80 104l-4-3-17 35 9 2Z" fill="#2d2838"/><path d="M46 88h26v15q-13 9-26 0Z" fill="#c98a5f"/><ellipse cx="23" cy="58" rx="6" ry="10" fill="#d4966a"/><ellipse cx="95" cy="58" rx="6" ry="10" fill="#d4966a"/><path d="M59 4c25 0 36 18 35 42-1 14-2 25-8 35-6 11-17 18-27 18s-21-7-27-18c-6-10-7-21-8-35C23 22 34 4 59 4Z" fill="#e3a679"/><path d="M40 16c6-6 16-8 23-6-9 1-16 5-21 12-3 3-5-2-2-6Z" fill="#fff" opacity=".6"/><path d="M28 68c2 18 15 31 31 31s29-13 31-31c-4 8-10 8-15 5-9-5-23-5-32 0-5 3-11 3-15-5Z" fill="#5d4334" opacity=".4"/><path d="M33 39q10-5 19-1M66 38q9-4 19 1" stroke="#33231b" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M23 49h72v4l-5 1c-1 10-6 15-15 15-8 0-12-5-14-13q-2-2-4 0c-2 8-6 13-14 13-9 0-14-5-15-15l-5-1Z" fill="#100d18"/><path d="m34 53 10-1-9 12q-3-5-1-11ZM66 53l9-1-8 10q-2-4-1-9Z" fill="#fff" opacity=".35"/><path d="M55 69q4 4 8 0" stroke="#b57750" stroke-width="2.5" fill="none" stroke-linecap="round"/><g class="mo"><path d="M45 77q14 4 29-1-2 15-14 15-12 0-15-14Z" fill="#4a1420"/><path d="M47 78q13 3 25-1l-2 5q-11 3-21 0Z" fill="#fff"/></g></svg>`;
 function dale(on){const e=$('dale');e.hidden=!on;e.innerHTML=on?DALE:''}
 function show(){dale(S.phase==='result'&&S.res[S.i]?.t===5);clearInterval(tick);({start,ask,result,end})[S.phase]();hud()}
-function start(){pos=TOTAL;m.innerHTML=`<div class="sign"><div><p>${S.prac?'Practice, set '+(S.set+1):'Day '+S.day}: US-1 South to Key West</p><h1>90 Miles</h1></div></div>
+function start(){pos=TOTAL;m.innerHTML=`<div class="sign"><div><p>${S.prac?'Practice, set '+(S.set+1):'Day '+S.day}: US-1 South to Key West</p><h1>Miamillion</h1></div></div>
 <p>Seven Miami prompts, 25 seconds each. Say what most of Miami would say: the more common your answer, the farther you drive. Only the #1 answer (One in a Miamillion) is worth the full 23 miles, and seven of those get you to the buoy.</p>
 <div class="row"><button id="go">${S.res.length>=7?'See today’s score':S.res.length?'Keep driving':'Start driving'}</button></div>
 <p id="note">${S.prac?'Practice drives don’t count.':streak()?'Your streak: '+streak()+(streak()===1?' day.':' days.'):''}${!S.prac&&S.day>SETS.length?' Today repeats an earlier set.':''}</p>
@@ -256,7 +256,7 @@ $('next').onclick=()=>{drive=null;pos=sum();if(S.i<Q.length-1){S.i++;S.phase='as
 function end(){broke=false;pos=sum();const d=pos,row=S.res.map(r=>T[r.t][0]).join(''),win=d>=TOTAL;
 const head=win?'You made it to the buoy!':`You made it to ${placeAt(d)}`;
 const line=`${d} miles driven`+(win?'. Cuba is 90 miles away.':`, ${TOTAL-d} miles short of the buoy.`);
-const share=`90 Miles, ${S.prac?'practice':'day '+S.day} 🚗\n${win?'I made it to the buoy!':'I made it to '+placeAt(d)}\n${d}/${TOTAL} miles\n${row}${LIVE?'\n'+SITE:''}`;
+const share=`Miamillion, ${S.prac?'practice':'day '+S.day} 🚗\n${win?'I made it to the buoy!':'I made it to '+placeAt(d)}\n${d}/${TOTAL} miles\n${row}${LIVE?'\n'+SITE:''}`;
 const full=share+'\n\n'+Q.map((q,i)=>{const x=S.miss.filter(a=>a[0]===i).map(a=>a[1]);return `${i+1}. ${q.q}: ${S.res[i].n||'no answer'}${x.length?' (not on list: '+x.join(', ')+')':''}`}).join('\n');
 m.innerHTML=`<p class="big">${head}</p><p>${line}</p><p class="emo">${row}</p>
 ${S.prac?'<p>This was a practice drive, so it doesn’t count.</p>':`<p>Your streak: ${streak()} ${streak()===1?'day':'days'}. New questions at midnight Miami time.</p>`}

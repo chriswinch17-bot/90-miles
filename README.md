@@ -1,4 +1,4 @@
-# 90 Miles
+# Miamillion
 
 A daily Miami trivia game: https://chriswinch17-bot.github.io/90-miles/
 
