@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>90 Miles</title>
-<meta name="claude:search" content="A Miami trivia driving game. New questions each day. Players answer seven local prompts in 25 seconds each, and more common answers pass more traffic on an illustrated drive from downtown Miami down US-1 to the Southernmost Point buoy in Key West. A rolling odometer above the car counts the miles after each answer, and scores come as miles and an emoji row to copy. Similar to guess-the-popular-answer games such as Family Feud.">
+<meta name="claude:search" content="A Miami trivia driving game. New questions each day. Players answer seven local prompts in 25 seconds each, and more common answers pass more traffic on an illustrated drive from Aventura through Miami and down US-1 to the Southernmost Point buoy in Key West. A rolling odometer above the car counts the miles after each answer, and scores come as miles and an emoji row to copy. Similar to guess-the-popular-answer games such as Family Feud.">
 <meta name="description" content="Seven Miami questions a day. Say what most of Miami would say, pass the traffic, and make it to the buoy.">
 <meta property="og:title" content="90 Miles"><meta property="og:description" content="Seven Miami questions a day. Say what most of Miami would say, pass the traffic, and make it to the buoy.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://chriswinch17-bot.github.io/90-miles/"><meta property="og:image" content="https://chriswinch17-bot.github.io/90-miles/preview.png">
@@ -53,7 +53,8 @@ const $=i=>document.getElementById(i), m=$('m');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const TOTAL=161, SECS=25;
 const T=[['🦟','Stranded with the Mosquitoes','0'],['🦎','Iguana Crossing','4 to 7'],['🐓','Calle Ocho Rooster','10'],['🦩','Flamingo Road','14'],['🐬','Dolphin Expressway','17 to 20'],['🐊','Alligator Alley','23']];
-const PLACES=[[0,'Downtown Miami'],[10,'Pinecrest'],[19,'Cutler Bay'],[30,'Homestead'],[34,'Florida City'],[43,'18 Mile Stretch'],[57,'Key Largo'],[69,'Tavernier'],[79,'Islamorada'],[94,'Long Key'],[109,'Marathon'],[115,'Seven Mile Bridge'],[124,'Bahia Honda'],[131,'Big Pine Key'],[139,'Cudjoe Key'],[144,'Sugarloaf Key'],[156,'Stock Island'],[161,'The buoy']];
+/* North to south along Biscayne Blvd and US-1. Spacing is for the game, not real mileage. */
+const PLACES=[[0,'Aventura'],[8,'North Miami'],[15,'Little Haiti'],[21,'Wynwood'],[27,'Downtown Miami'],[33,'Brickell'],[40,'Coconut Grove'],[47,'Coral Gables'],[54,'South Miami'],[60,'Pinecrest'],[66,'Kendall'],[72,'Cutler Bay'],[79,'Homestead'],[86,'Florida City'],[93,'18 Mile Stretch'],[103,'Key Largo'],[115,'Islamorada'],[127,'Marathon'],[137,'Seven Mile Bridge'],[147,'Big Pine Key'],[156,'Stock Island'],[161,'The buoy']];
 /* Each prompt: a = five tiers, most common first. Answers split by ";", nicknames and spellings by "|". The first answer in the first tier is the #1 answer (23 miles); the rest of that tier is ranked in order (20, 19, 18, 17), then 14, 10, 7 and 4 by tier. Tiers are fixed here by hand: move an answer between tiers to change its score. */
 const SETS=[[
 {q:'Name a city, town or village in Miami-Dade County',drop:/^(city|town|village) of /,
@@ -178,7 +179,7 @@ const h=n=>{const x=Math.sin(n*127.1+11.7)*43758.5453;return x-Math.floor(x)};
 const R=(x,y,w,hh,c)=>{g.fillStyle=c;g.fillRect(x,y,w,hh)};
 const RR=(x,y,w,hh,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,hh,r);g.fill()};
 const C=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
-const zone=d=>d<15?0:d<35?1:d<52?2:d<158?3:4;
+const zone=d=>d<46?0:d<89?1:d<101?2:d<158?3:4;
 const K=150;
 function palm(x,y,s,l){g.strokeStyle='#8a6242';g.lineWidth=s*.07;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+s*.12*l,y-s*.5,x+s*.05*l,y-s);g.stroke();
  for(let i=0;i<7;i++){const a=-Math.PI*(i/6),ex=x+s*.05*l+Math.cos(a)*s*.5,ey=y-s+Math.sin(a)*s*.22+s*.14;g.strokeStyle=i<3?'#2f9152':'#1d7443';g.lineWidth=s*.075;g.beginPath();g.moveTo(x+s*.05*l,y-s);g.quadraticCurveTo(x+Math.cos(a)*s*.3,y-s*1.15+Math.sin(a)*s*.2,ex,ey);g.stroke()}}
@@ -233,7 +234,7 @@ function draw(now){
   else if(z===3){const isle=Math.sin(d*.55)>.35;if(isle){g.fillStyle='#f4e2ae';g.beginPath();g.ellipse(x+tw*.5,rt,tw*1.05,H*.045,0,Math.PI,0);g.fill();if(a>.3)palm(x+tw*.5,rt-H*.02,H*(.13+.07*b),a>.6?1:-1)}else if(a>.86){const bx=x+tw*.5,by=hz+(rt-hz)*.45;g.fillStyle='#fff';g.beginPath();g.moveTo(bx,by-30*cs);g.lineTo(bx+20*cs,by-4*cs);g.lineTo(bx,by-4*cs);g.fill();g.fillStyle='#d3222a';g.beginPath();g.moveTo(bx-14*cs,by);g.lineTo(bx+22*cs,by);g.lineTo(bx+15*cs,by+7*cs);g.lineTo(bx-9*cs,by+7*cs);g.fill()}}
  }
  /* road */
- const bridge=pos>50&&pos<157;
+ const bridge=pos>100&&pos<157;
  R(0,rt-5,W,7,bridge?'#d8d5ca':'#b7b09c');if(bridge)for(let x=-(cam%38);x<W;x+=38)R(x,rt-13,5,9,'#d8d5ca');if(bridge)R(0,rt-15,W,3.5,'#f0ede3');
  R(0,rt+2,W,rb-rt,'#3b3f43');R(0,rt+6,W,2,'#f4f4ee');R(0,rb-6,W,2,'#f4f4ee');
  for(let k=1;k<3;k++)for(let x=-(cam%70);x<W;x+=70)R(x,rt+(rb-rt)*k/3,36,2.5,'#f4d35e');
