@@ -52,7 +52,7 @@ p{margin:8px 0 0}
 const $=i=>document.getElementById(i), m=$('m');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const TOTAL=161, SECS=25;
-const T=[['🦟','Stranded with the Mosquitoes','0'],['🦎','Iguana Crossing','4 to 7'],['🐓','Calle Ocho Rooster','10'],['🦩','Flamingo Road','14'],['🐬','Dolphin Expressway','17 to 20'],['🐊','Alligator Alley','23']];
+const T=[['🦟','Stranded with the Mosquitoes','0'],['🦎','Iguana Crossing','4 to 7'],['🐓','Calle Ocho Rooster','10'],['🦩','Flamingo Road','14'],['🐬','Dolphin Expressway','17 to 20'],['🐊','One in a Miamillion','23']];
 /* North to south along Biscayne Blvd and US-1. Spacing is for the game, not real mileage. */
 const PLACES=[[0,'Aventura'],[8,'North Miami'],[15,'Little Haiti'],[21,'Wynwood'],[27,'Downtown Miami'],[33,'Brickell'],[40,'Coconut Grove'],[47,'Coral Gables'],[54,'South Miami'],[60,'Pinecrest'],[66,'Kendall'],[72,'Cutler Bay'],[79,'Homestead'],[86,'Florida City'],[93,'18 Mile Stretch'],[103,'Key Largo'],[115,'Islamorada'],[127,'Marathon'],[137,'Seven Mile Bridge'],[147,'Big Pine Key'],[156,'Stock Island'],[161,'The buoy']];
 /* Each prompt: a = five tiers, most common first. Answers split by ";", nicknames and spellings by "|". The first answer in the first tier is the #1 answer (23 miles); the rest of that tier is ranked in order (20, 19, 18, 17), then 14, 10, 7 and 4 by tier. Tiers are fixed here by hand: move an answer between tiers to change its score. */
@@ -151,10 +151,10 @@ $('f').onsubmit=e=>{e.preventDefault();const v=$('answer').value.trim();if(!v)re
  S.miss.push([S.i,v]);$('note').textContent=r?r.bad+' Try another.':`“${v}” isn’t on our list. Try another.`;$('answer').select()};
 tick=setInterval(()=>{const l=deadline-Date.now();$('time').firstChild.style.width=Math.max(0,l/SECS/10)+'%';$('time').className=l<6000?'low':'';if(l<=0)done({t:0,n:'',m:0})},100)}
 function done({t,n,m:mi}){clearInterval(tick);const from=sum();S.res.push({t,n,m:mi});save();S.phase='result';broke=!t;document.activeElement?.blur();scrollTo(0,0);
- pos=from;if(t){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;drive={from,to:from+mi,t0:performance.now(),ms:calm?1:2600+mi*110}}show()}
+ pos=from;if(t){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;drive={from,to:from+mi,t0:performance.now(),t,ms:calm?1:[0,4400,4000,3900,3900,3800][t]}}show()}
 function result(){const r=S.res[S.i],t=T[r.t],q=Q[S.i];
 const top=q.list[0][0].n,ideas=q.list[0].slice(1).filter(o=>o.n!==r.n).map(o=>o.n);
-m.innerHTML=`<p class="big">${t[0]} ${t[1]}</p><p>${r.t?`<b>${esc(r.n)}</b> moved you ${r.m} miles.`:'Time ran out, so you didn’t move.'}</p>
+m.innerHTML=`<p class="big">${t[0]} ${t[1]}${r.t===5?'!':''}</p><p>${r.t?`<b>${esc(r.n)}</b> ${r.t===5?'hit the nitro for':'moved you'} ${r.m} miles${r.t===1?' before the hood started smoking':''}.`:'Time ran out, so you didn’t move.'}</p>
 <p>${r.t===5?'That’s the #1 answer.':`The #1 answer was <b>${esc(top)}</b>.`} Also near the top: ${ideas.map(esc).join(', ')}.</p>
 <div class="row"><button id="next">${S.i<Q.length-1?'Next exit':'See how far you got'}</button></div>`;
 $('next').onclick=()=>{drive=null;pos=sum();if(S.i<Q.length-1){S.i++;S.phase='ask'}else S.phase='end';show()};$('next').focus({preventScroll:true})}
@@ -212,12 +212,17 @@ function odo(cx,by,v){const h=Math.max(38,Math.min(58,H*.13)),w=h*.78,pad=h*.12,
   g.save();g.beginPath();g.roundRect(dx,dy,w,h,3);g.clip();R(dx,dy,w,h,'#2f3438');g.fillStyle='#fff';
   for(const j of[0,1])g.fillText((base+j)%10,dx+w/2,dy+h*.8+(j-f)*h);
   const sh=g.createLinearGradient(0,dy,0,dy+h);sh.addColorStop(0,'rgba(0,0,0,.42)');sh.addColorStop(.28,'rgba(0,0,0,0)');sh.addColorStop(.72,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.42)');g.fillStyle=sh;g.fillRect(dx,dy,w,h);g.restore()}
- const last=S.phase==='result'&&S.res[S.i],t=last?'+'+Math.round(v-(sum()-last.m))+' miles':'miles driven',fs=last?Math.max(19,h*.5):14;
+ const last=S.phase==='result'&&S.res[S.i],n=last?Math.round(v-(sum()-last.m)):0,t=last?'+'+n+(n===1?' mile':' miles'):'miles driven',fs=last?Math.max(19,h*.5):14;
  g.font=`900 ${fs}px Overpass,Arial`;const tw=g.measureText(t).width+fs*1.1,th=fs*1.45,ty=y-th-5;RR(cx-tw/2,ty,tw,th,th/2,last?'#ffcf21':'#15181a');g.fillStyle=last?'#171a1c':'#fff';g.fillText(t,cx,ty+th*.72)}
 const COL=['#f2f2ee','#b9bec2','#e0473f','#2f5fa8','#f08a2c','#2b2e31','#f7d046','#8fa39b'];
+let rush=0,nitro=0;
 function draw(now){
- if(drive){const p=Math.min(1,(now-drive.t0)/drive.ms),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;pos=drive.from+(drive.to-drive.from)*e;if(p>=1){pos=drive.to;drive=null}hud()}
- const cam=pos*K,hz=H*.5,rt=H*.64,rb=H*.95,px=W*.26-40,cs=H/420,moving=!!drive;
+ if(!drive)rush=nitro=0;
+ if(drive){const p=Math.min(1,(now-drive.t0)/drive.ms),e=drive.t===1?p+.9*Math.sin(p*8*Math.PI)/(8*Math.PI):p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; /* lowest tier lurches, the rest accelerate */
+  rush=drive.t<2?0:Math.sin(p*Math.PI)*(drive.t-1)/4;let go=e;nitro=0;
+  if(drive.t===5){const u=Math.max(0,(p-.16)/.84);go=1-Math.pow(1-u,3);rush=Math.min(1,u/.07)*Math.pow(1-u,1.4);nitro=p<.16?.15+p*2.5:rush} /* #1 answer: charge, launch, settle */
+  pos=drive.from+(drive.to-drive.from)*go;if(p>=1){pos=drive.to;drive=null}hud()}
+ const cam=pos*K,hz=H*.5,rt=H*.64,rb=H*.95,cs=H/420,px=W*.26-40,cx=px+rush*W*(nitro?.2:.07)-(nitro&&!rush?nitro*10:0),moving=!!drive;
  let s=g.createLinearGradient(0,0,0,hz);s.addColorStop(0,'#3fb9e0');s.addColorStop(1,'#c9f1ee');g.fillStyle=s;g.fillRect(0,0,W,hz+1);
  C(W*.8,H*.2,H*.085,'#fff3b5');C(W*.8,H*.2,H*.065,'#ffe04d');
  for(let i=0;i<5;i++){const cx=((h(i)*W*1.6+i*W*.35-cam*.02)%(W*1.5)+W*1.5)%(W*1.5)-W*.2,cy=H*(.12+h(i+9)*.2),r=H*.035;g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(cx,cy,r*2.6,r*.6,0,0,7);g.ellipse(cx-r*.6,cy-r*.5,r,r*.8,0,0,7);g.ellipse(cx+r*.6,cy-r*.7,r*1.2,r,0,0,7);g.fill()}
@@ -243,14 +248,18 @@ function draw(now){
  for(const[d,n]of PLACES){if(d===TOTAL)continue;const x=px+(d-pos)*K+W*.3;if(x<-170||x>W+170)continue;g.font=`900 ${Math.max(13,15*cs)}px Overpass,Arial`;g.textAlign='center';const w=g.measureText(n).width+22,y=rt-H*.17,hh=Math.max(25,28*cs);R(x-w*.32,y,4,H*.17,'#8d9499');R(x+w*.32,y,4,H*.17,'#8d9499');RR(x-w/2,y-hh*.4,w,hh,4,'#00664a');g.strokeStyle='#fff';g.lineWidth=1.5;g.strokeRect(x-w/2+3,y-hh*.4+3,w-6,hh-6);g.fillStyle='#fff';g.fillText(n,x,y+hh*.29)}
  const bx=px+(TOTAL-pos)*K+Math.max(170*cs,W*.48);if(bx<W+200)buoy(bx,rt+3,H*.5);
  /* traffic: two lanes the player passes, player in the middle */
- const lane=(k,off)=>{const ly=rt+(rb-rt)*(k?2.9:.62)/3,sc=cs*(1+k*.08),gap=150*sc,cc=cam*.62+off+(moving?0:Math.sin(now/1900+k)*5);const a=Math.floor((cc-160)/gap),b=Math.ceil((cc+W)/gap);for(let n=a;n<=b;n++){const q=h(n+k*777);if(q<.14||(S.phase==='start'||pos>=TOTAL-.1)&&q<.6)continue;car(n*gap-cc+q*22,ly,sc,COL[Math.floor(h(n*3+k)*8)],{kind:q>.86?2:q>.6?1:0,brake:!moving})}};
+ const lane=(k,off)=>{const ly=rt+(rb-rt)*(k?2.9:.62)/3,sc=cs*(1+k*.08),gap=150*sc,cc=cam*.62+off+(moving?0:Math.sin(now/1900+k)*5);const a=Math.floor((cc-160)/gap),b=Math.ceil((cc+W)/gap);for(let n=a;n<=b;n++){const q=h(n+k*777);if(q<.14||(S.phase==='start'||pos>=TOTAL-.1)&&q<.6)continue;car(n*gap-cc+q*22,ly,sc,COL[Math.floor(h(n*3+k)*8)],{kind:q>.86?(k?0:2):q>.6?1:0,brake:!moving})}};
  if(pos<TOTAL-.1)lane(0,0);
  const my=rt+(rb-rt)*1.7/3+(moving?Math.sin(now/70)*1.2:0);
- car(px,my,cs*1.12,'#1aa6b3',{me:1,haz:broke});
- if(moving){g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<5;i++)R(px-30-h(i+Math.floor(now/60))*70,my-8-i*7*cs,34,2,'rgba(255,255,255,.5)')}
- if(broke)for(let i=0;i<4;i++){const p=(now/1600+i/4)%1;C(px+98*cs+p*12,my-24*cs-p*70*cs,(6+p*15)*cs,`rgba(235,235,235,${.8*(1-p)})`)}
+ const sput=S.phase==='result'&&S.res[S.i].t===1,jig=sput&&moving?Math.sin(now/38)*1.6:0;
+ if(nitro){const fy=my-11*cs;for(const[k,c]of[[1,'#1f5fff'],[.72,'#49c3ff'],[.42,'#fff']]){const L=(50+nitro*130)*k*cs*(.85+.3*h(Math.floor(now/40)+k*9)),t=(5+nitro*9)*k*cs+2;g.fillStyle=c;g.beginPath();g.moveTo(cx+4,fy-t);g.quadraticCurveTo(cx-L*.45,fy-t*1.3,cx-L,fy);g.quadraticCurveTo(cx-L*.45,fy+t*1.3,cx+4,fy+t);g.fill()}}
+ g.save();g.translate(cx+25*cs,my);g.rotate(nitro&&rush?-.1*rush:0);g.translate(-25*cs,0);
+ car(jig,jig*.6,cs*1.12,'#1aa6b3',{me:1,haz:broke});g.restore();
+ if(rush>.05)for(let i=0;i<4+rush*10;i++){const L=(30+rush*110)*cs;R(cx-12-L-h(i+Math.floor(now/55))*60*cs,my-5-(i%7)*6.5*cs,L,2,`rgba(255,255,255,${.25+rush*.4})`)}
  lane(2,60);
- if(S.phase!=='start')odo(Math.max(px+57*cs,H*.115*1.9+12),my-50*cs,pos);
+ if(nitro&&rush>.05)for(let i=0;i<22;i++){const k=i+Math.floor(now/45)*31,L=(90+h(k)*200)*cs;R(h(k+7)*(W+L)-L,H*(.16+h(k+3)*.76),L,1.5+h(k+5)*2,`rgba(255,255,255,${.5*rush})`)}
+ if(S.phase!=='start')odo(Math.max(cx+57*cs,H*.115*1.9+12),my-50*cs,pos);
+ if(broke||sput)for(let i=0;i<16;i++){const q=(now/2300+i/16)%1,c=broke?62:172+(i%3)*18;C(cx+(106+q*88+Math.sin(i*2.4+q*5)*(4+q*12))*cs,my-(26+q*150)*cs,(7+q*30)*cs,`rgba(${c},${c},${c},${.78*Math.pow(1-q,1.2)})`)}
  requestAnimationFrame(draw)}
 const boot=d=>{const o=d&&d.S;if(o&&SETS[o.set]&&(o.phase==='ask'||o.phase==='result')){S=o;Q=SETS[S.set];pos=sum();if(S.phase==='result')broke=!S.res[S.i].t;show()}else home();requestAnimationFrame(draw)};
 addEventListener('hashchange',home);
