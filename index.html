@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>90 Miles</title>
-<meta name="claude:search" content="A Miami trivia driving game. New questions each day. Players answer seven local prompts in 25 seconds each, and more common answers pass more traffic on an illustrated drive from downtown Miami down US-1 to the Southernmost Point buoy in Key West. Scores come as miles, cars passed and an emoji row to copy. Similar to guess-the-popular-answer games such as Family Feud.">
+<meta name="claude:search" content="A Miami trivia driving game. New questions each day. Players answer seven local prompts in 25 seconds each, and more common answers pass more traffic on an illustrated drive from downtown Miami down US-1 to the Southernmost Point buoy in Key West. A rolling odometer above the car counts the miles after each answer, and scores come as miles and an emoji row to copy. Similar to guess-the-popular-answer games such as Family Feud.">
 <meta name="description" content="Seven Miami questions a day. Say what most of Miami would say, pass the traffic, and make it to the buoy.">
 <meta property="og:title" content="90 Miles"><meta property="og:description" content="Seven Miami questions a day. Say what most of Miami would say, pass the traffic, and make it to the buoy.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://chriswinch17-bot.github.io/90-miles/"><meta property="og:image" content="https://chriswinch17-bot.github.io/90-miles/preview.png">
@@ -18,7 +18,6 @@ body{margin:0;background:var(--yellow);color:var(--ink);font:500 17px/1.45 Overp
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;inset:12px 16px auto;display:flex;justify-content:space-between;gap:12px;font-weight:900;font-size:20px;line-height:1.1}
 #hud small{display:block;font-size:14px;font-weight:700}
-#hud div:last-child{text-align:right}
 main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:18px 16px 28px}
 .sign{background:var(--green);color:#fff;border-radius:14px;padding:5px}
 .sign>div{border:3px solid #fff;border-radius:10px;padding:14px 18px 12px}
@@ -46,7 +45,7 @@ p{margin:8px 0 0}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="scene"><canvas id="c" role="img" aria-label="Your car on the highway from Miami to Key West"></canvas>
-<div id="hud" hidden><div><span id="place"></span><small id="left"></small></div><div><span id="miles"></span><small id="cars"></small></div></div></div>
+<div id="hud" hidden><div><span id="place"></span><small id="left"></small></div></div></div>
 <main id="m" aria-live="polite"></main>
 <script>
 {
@@ -131,12 +130,12 @@ function home(){const h=!LIVE&&/^#set-(\d+)$/.exec(location.hash),pre=h&&SETS[h[
  S={i:-1,phase:'start',day,set:(day-1)%SETS.length,prac:!!pre,res:old?[...old.res]:[],miss:old?[...old.miss]:[]};if(S.res.length>=7)S.phase='end';Q=SETS[S.set];drive=null;broke=false;show()}
 function practice(){S={i:0,phase:'ask',day:S.day,set:S.set,prac:true,res:[],miss:[]};pos=0;show()}
 let S={i:-1,phase:'start',day:1,set:0,res:[],miss:[]}, pos=TOTAL, deadline=0, tick=0, drive=null, broke=false;
-const sum=()=>S.res.reduce((a,r)=>a+(r.m||0),0), carsFor=x=>Math.round(x*6.2);
+const sum=()=>S.res.reduce((a,r)=>a+(r.m||0),0);
 const placeAt=d=>PLACES.filter(p=>p[0]<=d+.01).pop()[1];
-function hud(){$('hud').hidden=S.phase==='start';$('place').textContent=placeAt(pos);$('left').textContent=pos>=TOTAL-.1?'90 miles to Cuba':Math.round(TOTAL-pos)+' miles to the buoy';$('miles').textContent=Math.round(pos)+' mi';$('cars').textContent=carsFor(pos)+' cars passed'}
+function hud(){$('hud').hidden=S.phase==='start';$('place').textContent=placeAt(pos);$('left').textContent=pos>=TOTAL-.1?'90 miles to Cuba':Math.round(TOTAL-pos)+' miles to the buoy';}
 function show(){clearInterval(tick);({start,ask,result,end})[S.phase]();hud()}
 function start(){pos=TOTAL;m.innerHTML=`<div class="sign"><div><p>${S.prac?'Practice, set '+(S.set+1):'Day '+S.day}: US-1 South to Key West</p><h1>90 Miles</h1></div></div>
-<p>Seven Miami prompts, 25 seconds each. Say what most of Miami would say: the more common your answer, the more traffic you pass. Only the #1 answer is worth the full 23 miles, and seven of those get you to the buoy.</p>
+<p>Seven Miami prompts, 25 seconds each. Say what most of Miami would say: the more common your answer, the farther you drive. Only the #1 answer is worth the full 23 miles, and seven of those get you to the buoy.</p>
 <div class="row"><button id="go">${S.res.length?'Keep driving':'Start driving'}</button></div>
 <p id="note">${S.prac?'Practice drives don’t count.':streak()?'Your streak: '+streak()+(streak()===1?' day.':' days.'):''}${!S.prac&&S.day>SETS.length?' Today repeats an earlier set.':''}</p>
 <ul>${[...T].reverse().map((t,i)=>`<li><span>${t[0]}</span><span>${t[1]}${i?i===5?' (no answer)':'':' (the #1 answer)'}</span><b>${t[2]} miles</b></li>`).join('')}</ul>
@@ -151,17 +150,17 @@ $('f').onsubmit=e=>{e.preventDefault();const v=$('answer').value.trim();if(!v)re
  S.miss.push([S.i,v]);$('note').textContent=r?r.bad+' Try another.':`“${v}” isn’t on our list. Try another.`;$('answer').select()};
 tick=setInterval(()=>{const l=deadline-Date.now();$('time').firstChild.style.width=Math.max(0,l/SECS/10)+'%';$('time').className=l<6000?'low':'';if(l<=0)done({t:0,n:'',m:0})},100)}
 function done({t,n,m:mi}){clearInterval(tick);const from=sum();S.res.push({t,n,m:mi});save();S.phase='result';broke=!t;document.activeElement?.blur();scrollTo(0,0);
- pos=from;if(t){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;drive={from,to:from+mi,t0:performance.now(),ms:calm?1:2600+t*250}}show()}
+ pos=from;if(t){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;drive={from,to:from+mi,t0:performance.now(),ms:calm?1:2600+mi*110}}show()}
 function result(){const r=S.res[S.i],t=T[r.t],q=Q[S.i];
 const top=q.list[0][0].n,ideas=q.list[0].slice(1).filter(o=>o.n!==r.n).map(o=>o.n);
-m.innerHTML=`<p class="big">${t[0]} ${t[1]}</p><p>${r.t?`<b>${esc(r.n)}</b> moved you ${r.m} miles, past ${carsFor(r.m)} cars.`:'Time ran out, so you didn’t move.'}</p>
+m.innerHTML=`<p class="big">${t[0]} ${t[1]}</p><p>${r.t?`<b>${esc(r.n)}</b> moved you ${r.m} miles.`:'Time ran out, so you didn’t move.'}</p>
 <p>${r.t===5?'That’s the #1 answer.':`The #1 answer was <b>${esc(top)}</b>.`} Also near the top: ${ideas.map(esc).join(', ')}.</p>
 <div class="row"><button id="next">${S.i<Q.length-1?'Next exit':'See how far you got'}</button></div>`;
 $('next').onclick=()=>{drive=null;pos=sum();if(S.i<Q.length-1){S.i++;S.phase='ask'}else S.phase='end';show()};$('next').focus({preventScroll:true})}
 function end(){broke=false;pos=sum();const d=pos,row=S.res.map(r=>T[r.t][0]).join(''),win=d>=TOTAL;
 const head=win?'You made it to the buoy!':`You made it to ${placeAt(d)}`;
-const line=`${d} miles, ${carsFor(d)} cars passed`+(win?'. Cuba is 90 miles away.':`, ${TOTAL-d} miles short of the buoy.`);
-const share=`90 Miles, ${S.prac?'practice':'day '+S.day} 🚗\n${win?'I made it to the buoy!':'I made it to '+placeAt(d)}\n${d}/${TOTAL} miles, ${carsFor(d)} cars passed\n${row}${LIVE?'\n'+SITE:''}`;
+const line=`${d} miles driven`+(win?'. Cuba is 90 miles away.':`, ${TOTAL-d} miles short of the buoy.`);
+const share=`90 Miles, ${S.prac?'practice':'day '+S.day} 🚗\n${win?'I made it to the buoy!':'I made it to '+placeAt(d)}\n${d}/${TOTAL} miles\n${row}${LIVE?'\n'+SITE:''}`;
 const full=share+'\n\n'+Q.map((q,i)=>{const x=S.miss.filter(a=>a[0]===i).map(a=>a[1]);return `${i+1}. ${q.q}: ${S.res[i].n||'no answer'}${x.length?' (not on list: '+x.join(', ')+')':''}`}).join('\n');
 m.innerHTML=`<p class="big">${head}</p><p>${line}</p><p class="emo">${row}</p>
 ${S.prac?'<p>This was a practice drive, so it doesn’t count.</p>':`<p>Your streak: ${streak()} ${streak()===1?'day':'days'}. New questions at midnight Miami time.</p>`}
@@ -203,6 +202,17 @@ function buoy(x,y,s){const w=s*.62;g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g
  const gr=g.createLinearGradient(x-w*.5,0,x+w*.5,0);gr.addColorStop(0,'rgba(255,255,255,.16)');gr.addColorStop(.45,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.34)');g.fillStyle=gr;g.fillRect(x-w,y-s,w*2,s);g.restore();
  g.textAlign='center';const tx=(t,yy,z,c)=>{g.fillStyle=c;g.font=`900 ${s*z}px Overpass,Arial`;g.fillText(t,x,y-s*yy,w*.88)};
  tx('90 miles to',.725,.07,'#fff');tx('CUBA',.645,.085,'#fff');tx('SOUTHERNMOST',.535,.075,'#fff');tx('POINT',.385,.085,'#1a1a1a');tx('CONTINENTAL U.S.A.',.29,.055,'#1a1a1a');tx('KEY WEST, FL',.15,.075,'#fff')}
+/* Rolling odometer above the car: hundreds, tens, ones. The ones wheel rolls smoothly; higher wheels turn as the lower ones pass 9. */
+function odo(cx,by,v){const h=Math.max(38,Math.min(58,H*.13)),w=h*.78,pad=h*.12,bw=w*3+pad*4,x=cx-bw/2,y=by-h-pad*2,u=v;
+ g.fillStyle='#15181a';g.beginPath();g.moveTo(cx-9,by-1);g.lineTo(cx+9,by-1);g.lineTo(cx,by+9);g.fill();
+ RR(x-2,y-2,bw+4,h+pad*2+4,9,'#e9ecee');RR(x,y,bw,h+pad*2,7,'#15181a');
+ g.textAlign='center';g.font=`900 ${h*.82}px Overpass,Arial`;
+ for(let i=0;i<3;i++){const k=2-i,q=10**k,base=Math.floor(u/q+1e-9)%10,f=k?Math.max(0,u%q-(q-1)):u%1,dx=x+pad+i*(w+pad),dy=y+pad;
+  g.save();g.beginPath();g.roundRect(dx,dy,w,h,3);g.clip();R(dx,dy,w,h,'#2f3438');g.fillStyle='#fff';
+  for(const j of[0,1])g.fillText((base+j)%10,dx+w/2,dy+h*.8+(j-f)*h);
+  const sh=g.createLinearGradient(0,dy,0,dy+h);sh.addColorStop(0,'rgba(0,0,0,.42)');sh.addColorStop(.28,'rgba(0,0,0,0)');sh.addColorStop(.72,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.42)');g.fillStyle=sh;g.fillRect(dx,dy,w,h);g.restore()}
+ const last=S.phase==='result'&&S.res[S.i],t=last?'+'+Math.round(v-(sum()-last.m))+' miles':'miles driven',fs=last?Math.max(19,h*.5):14;
+ g.font=`900 ${fs}px Overpass,Arial`;const tw=g.measureText(t).width+fs*1.1,th=fs*1.45,ty=y-th-5;RR(cx-tw/2,ty,tw,th,th/2,last?'#ffcf21':'#15181a');g.fillStyle=last?'#171a1c':'#fff';g.fillText(t,cx,ty+th*.72)}
 const COL=['#f2f2ee','#b9bec2','#e0473f','#2f5fa8','#f08a2c','#2b2e31','#f7d046','#8fa39b'];
 function draw(now){
  if(drive){const p=Math.min(1,(now-drive.t0)/drive.ms),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;pos=drive.from+(drive.to-drive.from)*e;if(p>=1){pos=drive.to;drive=null}hud()}
@@ -230,7 +240,7 @@ function draw(now){
  R(0,rb,W,H-rb,bridge?'#d8d5ca':'#cdbb85');
  /* landmark signs beside the road */
  for(const[d,n]of PLACES){if(d===TOTAL)continue;const x=px+(d-pos)*K+W*.3;if(x<-170||x>W+170)continue;g.font=`900 ${Math.max(13,15*cs)}px Overpass,Arial`;g.textAlign='center';const w=g.measureText(n).width+22,y=rt-H*.17,hh=Math.max(25,28*cs);R(x-w*.32,y,4,H*.17,'#8d9499');R(x+w*.32,y,4,H*.17,'#8d9499');RR(x-w/2,y-hh*.4,w,hh,4,'#00664a');g.strokeStyle='#fff';g.lineWidth=1.5;g.strokeRect(x-w/2+3,y-hh*.4+3,w-6,hh-6);g.fillStyle='#fff';g.fillText(n,x,y+hh*.29)}
- const bx=px+(TOTAL-pos)*K+Math.max(170*cs,W*.4);if(bx<W+200)buoy(bx,rt+3,H*.5);
+ const bx=px+(TOTAL-pos)*K+Math.max(170*cs,W*.48);if(bx<W+200)buoy(bx,rt+3,H*.5);
  /* traffic: two lanes the player passes, player in the middle */
  const lane=(k,off)=>{const ly=rt+(rb-rt)*(k?2.9:.62)/3,sc=cs*(1+k*.08),gap=150*sc,cc=cam*.62+off+(moving?0:Math.sin(now/1900+k)*5);const a=Math.floor((cc-160)/gap),b=Math.ceil((cc+W)/gap);for(let n=a;n<=b;n++){const q=h(n+k*777);if(q<.14||(S.phase==='start'||pos>=TOTAL-.1)&&q<.6)continue;car(n*gap-cc+q*22,ly,sc,COL[Math.floor(h(n*3+k)*8)],{kind:q>.86?2:q>.6?1:0,brake:!moving})}};
  if(pos<TOTAL-.1)lane(0,0);
@@ -239,6 +249,7 @@ function draw(now){
  if(moving){g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<5;i++)R(px-30-h(i+Math.floor(now/60))*70,my-8-i*7*cs,34,2,'rgba(255,255,255,.5)')}
  if(broke)for(let i=0;i<4;i++){const p=(now/1600+i/4)%1;C(px+98*cs+p*12,my-24*cs-p*70*cs,(6+p*15)*cs,`rgba(235,235,235,${.8*(1-p)})`)}
  lane(2,60);
+ if(S.phase!=='start')odo(Math.max(px+57*cs,H*.115*1.9+12),my-50*cs,pos);
  requestAnimationFrame(draw)}
 const boot=d=>{const o=d&&d.S;if(o&&SETS[o.set]&&(o.phase==='ask'||o.phase==='result')){S=o;Q=SETS[S.set];pos=sum();if(S.phase==='result')broke=!S.res[S.i].t;show()}else home();requestAnimationFrame(draw)};
 addEventListener('hashchange',home);
