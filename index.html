@@ -5,7 +5,7 @@
 <meta name="claude:search" content="A Miami trivia driving game. New questions each day. Players answer seven local prompts in 25 seconds each, and more common answers pass more traffic on an illustrated drive from Aventura through Miami and down US-1 to the Southernmost Point buoy in Key West. A rolling odometer above the car counts the miles after each answer, and scores come as miles and an emoji row to copy. Similar to guess-the-popular-answer games such as Family Feud.">
 <meta name="description" content="Seven Miami questions a day. Say what most of Miami would say, pass the traffic, and make it to the buoy.">
 <meta property="og:title" content="90 Miles"><meta property="og:description" content="Seven Miami questions a day. Say what most of Miami would say, pass the traffic, and make it to the buoy.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://chriswinch17-bot.github.io/90-miles/"><meta property="og:image" content="https://chriswinch17-bot.github.io/90-miles/preview.png?v=2">
+<meta property="og:type" content="website"><meta property="og:url" content="https://chriswinch17-bot.github.io/90-miles/"><meta property="og:image" content="https://chriswinch17-bot.github.io/90-miles/preview.png?v=3">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#5a2a9c">
 <link rel="icon" href="icon.png?v=2"><link rel="apple-touch-icon" href="icon.png?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
@@ -64,7 +64,7 @@ p{margin:8px 0 0}
 const $=i=>document.getElementById(i), m=$('m');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const TOTAL=161, SECS=25;
-const T=[['🦟','Stranded with the Mosquitoes','0'],['🦎','Iguana Crossing','4 to 7'],['🐓','Calle Ocho Rooster','10'],['🦩','Flamingo Road','14'],['🐬','Dolphin Expressway','17 to 20'],['🐊','One in a Miamillion','23']];
+const T=[['🩴','Abuela’s Chancleta','0'],['🚧','Stuck on the Palmetto','4 to 7'],['☕','Cafecito Shop','10'],['🌴','Cruising Ocean Drive','14'],['🏎️','Express Lane','17 to 20'],['☀️','One in a Miamillion','23']];
 /* North to south along Biscayne Blvd and US-1. Spacing is for the game, not real mileage. */
 const PLACES=[[0,'Aventura'],[8,'North Miami'],[15,'Little Haiti'],[21,'Wynwood'],[27,'Downtown Miami'],[33,'Brickell'],[40,'Coconut Grove'],[47,'Coral Gables'],[54,'South Miami'],[60,'Pinecrest'],[66,'Kendall'],[72,'Cutler Bay'],[79,'Homestead'],[86,'Florida City'],[93,'18 Mile Stretch'],[103,'Key Largo'],[115,'Islamorada'],[127,'Marathon'],[137,'Seven Mile Bridge'],[147,'Big Pine Key'],[156,'Stock Island'],[161,'The buoy']];
 /* Each prompt: a = five tiers, most common first. Answers split by ";", nicknames and spellings by "|". The first answer in the first tier is the #1 answer (23 miles); the rest of that tier is ranked in order (20, 19, 18, 17), then 14, 10, 7 and 4 by tier. Tiers are fixed here by hand: move an answer between tiers to change its score. */
