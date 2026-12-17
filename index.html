@@ -21,13 +21,21 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #boxes i{height:18px;border:2px solid #fff;border-radius:5px;background:rgba(29,11,46,.45)}#boxes i.full{background:#ffcf21}#boxes i.now{box-shadow:0 0 0 2px var(--aqua)}
 #hud{position:absolute;inset:40px 16px auto;display:flex;justify-content:space-between;gap:12px;font-weight:900;font-size:20px;line-height:1.1;color:#fff;text-shadow:0 1px 4px rgba(40,8,70,.75)}
 #hud small{display:block;font-size:14px;font-weight:700}
-#dale{position:absolute;right:10px;bottom:0;width:128px;height:calc(100% - 86px);pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden}
-#dale b{position:relative;z-index:1;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:5px 12px 1px;font-size:27px;font-style:italic;font-weight:900;line-height:1.1;margin-bottom:9px;transform-origin:50% 120%;animation:say .4s .75s cubic-bezier(.3,1.8,.5,1) both}
-#dale b:after{content:"";position:absolute;left:50%;bottom:-10px;width:14px;height:14px;margin-left:-4px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) skew(12deg,12deg)}
-#dale svg{display:block;width:clamp(80px,calc(37.6svh - 115px),118px);flex:none;animation:rise .5s .3s cubic-bezier(.3,1.5,.5,1) both}
-#dale .mo{transform-box:fill-box;transform-origin:50% 0;animation:talk .17s .8s 6 alternate both}
-@keyframes rise{from{transform:translateY(105%)}}@keyframes say{from{transform:scale(0)}}@keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
-@media(prefers-reduced-motion:reduce){#dale *{animation:none!important}}
+#dale{position:absolute;right:0;bottom:0;width:clamp(120px,calc(60svh - 190px),176px);height:calc(100% - 86px);pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;clip-path:inset(-40px 0 0 -90px)}
+#dale b,#driver b{position:relative;z-index:1;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:5px 12px 1px;font-size:27px;font-style:italic;font-weight:900;line-height:1.1;white-space:nowrap;transform-origin:50% 120%;animation:say .4s .75s cubic-bezier(.3,1.8,.5,1) both}
+#dale b{margin:0 0 8px 34px}@media(max-height:620px){#dale b{font-size:22px;margin-left:24px}}
+#dale b:after,#driver b:after{content:"";position:absolute;left:50%;bottom:-10px;width:14px;height:14px;margin-left:-4px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) skew(12deg,12deg)}
+.guy{position:relative;display:block}.guy img{display:block;width:100%}.guy .arm{position:absolute;transform-origin:72.9% 76.6%;animation:wave .42s ease-in-out infinite alternate}
+#dale .guy{width:118%;align-self:flex-start;flex:none;animation:rise .5s .3s cubic-bezier(.3,1.5,.5,1) both}#dale .arm{left:0;top:0;width:40%}
+#dale svg{position:absolute;left:46.6%;top:49.5%;width:10.5%;transform-origin:50% 10%;animation:talk .17s .8s 6 alternate both}
+#driver{position:absolute;bottom:6.5%;left:calc(24% - 84px);height:40.4%;aspect-ratio:1062/510;pointer-events:none}
+#driver .guy{animation:idle .5s ease-in-out infinite alternate}#driver .arm{left:26.93%;top:-1.569%;width:15.066%}
+#driver b{position:absolute;left:21%;top:-36%;margin-left:-58px;font-size:20px;padding:4px 10px 0;border-radius:14px}
+#driver b:after{width:9px;height:9px;bottom:-8px}
+#driver:before{content:"";position:absolute;left:1%;right:1%;bottom:-2%;height:8%;border-radius:50%;background:rgba(20,10,40,.4)}
+@keyframes wave{from{transform:rotate(-24deg)}to{transform:rotate(13deg)}}@keyframes idle{to{transform:translateY(-1.5px)}}
+@keyframes rise{from{transform:translateY(105%)}}@keyframes say{from{transform:scale(0)}}@keyframes talk{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){#dale *,#driver *{animation:none!important}#dale svg{display:none}}
 main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:18px 16px 28px}
 .sign{background:var(--sign);color:#fff;border-radius:14px;padding:5px}
 .sign>div{border:3px solid #fff;border-radius:10px;padding:14px 18px 12px}
@@ -57,7 +65,8 @@ p{margin:8px 0 0}
 <div id="scene"><canvas id="c" role="img" aria-label="Your car on the highway from Miami to Key West"></canvas>
 <div id="boxes" role="img" hidden></div>
 <div id="hud" hidden><div><span id="place"></span><small id="left"></small></div><button id="home" type="button"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1 1 8h2.4v9h4V11.5h3.2V17h4V8H17Z" fill="currentColor"/></svg>Home</button></div>
-<div id="dale" role="img" aria-label="A bald guy in sunglasses says dale!" hidden></div></div>
+<div id="dale" role="img" aria-label="The driver waves and says dale!" hidden></div>
+<div id="driver" role="img" aria-label="Your driver waving from an orange car: let’s go!"><b>Let’s go!</b><span class="guy"><img src="driver-car.webp" alt=""><img class="arm" src="driver-arm.webp" alt=""></span></div></div>
 <main id="m" aria-live="polite"></main>
 <script>
 {
@@ -227,9 +236,10 @@ let S={i:-1,phase:'start',day:1,set:0,res:[],miss:[]}, pos=TOTAL, deadline=0, ti
 const sum=()=>S.res.reduce((a,r)=>a+(r.m||0),0);
 const placeAt=d=>PLACES.filter(p=>p[0]<=d+.01).pop()[1];
 function hud(){const n=S.res.length;$('boxes').hidden=S.phase==='start';if($('boxes').dataset.k!==n+S.phase){$('boxes').dataset.k=n+S.phase;$('boxes').innerHTML=Q.map((q,i)=>`<i class="${i<n?'full':i===n&&S.phase==='ask'?'now':''}"></i>`).join('');$('boxes').setAttribute('aria-label',`${n} of ${Q.length} questions answered, ${Q.length-n} left`)}$('hud').hidden=S.phase==='start';$('place').textContent=placeAt(pos);$('left').textContent=pos>=TOTAL-.1?'90 miles to Cuba':Math.round(TOTAL-pos)+' miles to the buoy';}
-const DALE=`<b>¡Dale!</b><svg viewBox="0 0 118 138" aria-hidden="true"><path d="M3 138c1-22 15-31 35-34h42c20 3 34 12 35 34Z" fill="#17141f"/><path d="M42 102h34l-17 34Z" fill="#fff"/><path d="m54 108 5-4 5 4-2 5 4 25H52l4-25Z" fill="#17141f"/><path d="m38 104 4-3 17 35-9 2ZM80 104l-4-3-17 35 9 2Z" fill="#2d2838"/><path d="M46 88h26v15q-13 9-26 0Z" fill="#c98a5f"/><ellipse cx="23" cy="58" rx="6" ry="10" fill="#d4966a"/><ellipse cx="95" cy="58" rx="6" ry="10" fill="#d4966a"/><path d="M59 4c25 0 36 18 35 42-1 14-2 25-8 35-6 11-17 18-27 18s-21-7-27-18c-6-10-7-21-8-35C23 22 34 4 59 4Z" fill="#e3a679"/><path d="M40 16c6-6 16-8 23-6-9 1-16 5-21 12-3 3-5-2-2-6Z" fill="#fff" opacity=".6"/><path d="M28 68c2 18 15 31 31 31s29-13 31-31c-4 8-10 8-15 5-9-5-23-5-32 0-5 3-11 3-15-5Z" fill="#5d4334" opacity=".4"/><path d="M33 39q10-5 19-1M66 38q9-4 19 1" stroke="#33231b" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M23 49h72v4l-5 1c-1 10-6 15-15 15-8 0-12-5-14-13q-2-2-4 0c-2 8-6 13-14 13-9 0-14-5-15-15l-5-1Z" fill="#100d18"/><path d="m34 53 10-1-9 12q-3-5-1-11ZM66 53l9-1-8 10q-2-4-1-9Z" fill="#fff" opacity=".35"/><path d="M55 69q4 4 8 0" stroke="#b57750" stroke-width="2.5" fill="none" stroke-linecap="round"/><g class="mo"><path d="M45 77q14 4 29-1-2 15-14 15-12 0-15-14Z" fill="#4a1420"/><path d="M47 78q13 3 25-1l-2 5q-11 3-21 0Z" fill="#fff"/></g></svg>`;
+const DALE=`<b>¡Dale!</b><span class="guy"><img src="driver.webp" alt=""><img class="arm" src="driver-arm.webp" alt=""><svg viewBox="0 0 42 24" aria-hidden="true"><path d="M1 3q20 5 40 0-2 20-20 20T1 3Z" fill="#3d1019"/><path d="M4 4.5q17 4 34 0l-3 5q-14 3-28 0Z" fill="#fff"/><path d="M11 19q10-7 20 0-10 6-20 0Z" fill="#d95a63"/></svg></span>`;
+new Image().src='driver.webp';
 function dale(on){const e=$('dale');e.hidden=!on;e.innerHTML=on?DALE:''}
-function show(){dale(S.phase==='result'&&S.res[S.i]?.t===5);clearInterval(tick);({start,ask,result,end})[S.phase]();hud()}
+function show(){$('driver').hidden=S.phase!=='start';dale(S.phase==='result'&&S.res[S.i]?.t===5);clearInterval(tick);({start,ask,result,end})[S.phase]();hud()}
 function start(){pos=TOTAL;m.innerHTML=`<div class="sign"><div><p>${S.prac?'Practice, set '+(S.set+1):'Day '+S.day}: US-1 South to Key West</p><h1>Miamillion</h1></div></div>
 <p>Seven Miami prompts, 25 seconds each. Say what most of Miami would say: the more common your answer, the farther you drive. Only the #1 answer (One in a Miamillion) is worth the full 23 miles, and seven of those get you to the buoy.</p>
 <div class="row"><button id="go">${S.res.length>=7?'See today’s score':S.res.length?'Keep driving':'Start driving'}</button></div>
@@ -369,9 +379,9 @@ function draw(now){
  const sput=S.phase==='result'&&S.res[S.i].t===1,jig=sput&&moving?Math.sin(now/38)*1.6:0;
  if(nitro){const fy=my-11*cs;for(const[k,c]of[[1,'#ff2f92'],[.72,'#19e3dc'],[.42,'#fff']]){const L=(50+nitro*130)*k*cs*(.85+.3*h(Math.floor(now/40)+k*9)),t=(5+nitro*9)*k*cs+2;g.fillStyle=c;g.beginPath();g.moveTo(cx+4,fy-t);g.quadraticCurveTo(cx-L*.45,fy-t*1.3,cx-L,fy);g.quadraticCurveTo(cx-L*.45,fy+t*1.3,cx+4,fy+t);g.fill()}}
  g.save();g.translate(cx+25*cs,my);g.rotate(nitro&&rush?-.1*rush:0);g.translate(-25*cs,0);
- car(jig,jig*.6,cs*1.12,'#1aa6b3',{me:1,haz:broke});if(!open)beam(101*cs*1.12,0,cs*1.12);g.restore();
+ if(!open)car(jig,jig*.6,cs*1.12,'#1aa6b3',{me:1,haz:broke});if(!open)beam(101*cs*1.12,0,cs*1.12);g.restore();
  if(rush>.05)for(let i=0;i<4+rush*10;i++){const L=(30+rush*110)*cs;R(cx-12-L-h(i+Math.floor(now/55))*60*cs,my-5-(i%7)*6.5*cs,L,2,`rgba(255,255,255,${.25+rush*.4})`)}
- lane(2,60);
+ if(!open)lane(2,60);
  if(nitro&&rush>.05)for(let i=0;i<22;i++){const k=i+Math.floor(now/45)*31,L=(90+h(k)*200)*cs;R(h(k+7)*(W+L)-L,H*(.16+h(k+3)*.76),L,1.5+h(k+5)*2,`rgba(255,255,255,${.5*rush})`)}
  if(S.phase!=='start')odo(Math.max(cx+57*cs,H*.115*1.9+12),my-50*cs,pos);
  if(broke||sput)for(let i=0;i<16;i++){const q=(now/2300+i/16)%1,c=broke?62:172+(i%3)*18;C(cx+(106+q*88+Math.sin(i*2.4+q*5)*(4+q*12))*cs,my-(26+q*150)*cs,(7+q*30)*cs,`rgba(${c},${c},${c},${.78*Math.pow(1-q,1.2)})`)}
