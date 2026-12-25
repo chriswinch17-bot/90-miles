@@ -8,8 +8,10 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://chriswinch17-bot.github.io/90-miles/"><meta property="og:image" content="https://chriswinch17-bot.github.io/90-miles/link-preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Miamillion: a driver in sunglasses waving from a sports car painted like the Cuban flag in front of a Miami sunset">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#5a2a9c">
 <link rel="icon" href="icon.png?v=2"><link rel="apple-touch-icon" href="icon.png?v=2">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
+<link rel="preload" href="overpass.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="lambo.webp" as="image" fetchpriority="high"><link rel="preload" href="lambo-arm.webp" as="image">
 <style>
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(overpass.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(overpass-ext.woff2) format("woff2");unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1E9F,U+1EF2-1EFF}
 :root{color-scheme:light;--sign:#2b1055;--bg:#ff6fae;--line:#d8478c;--aqua:#19dcd5;--ink:#1d0b2e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -234,7 +236,8 @@ function practice(){S={i:0,phase:'ask',day:S.day,set:S.set,prac:true,res:[],miss
 let S={i:-1,phase:'start',day:1,set:0,res:[],miss:[]}, pos=TOTAL, deadline=0, tick=0, drive=null, broke=false;
 const sum=()=>S.res.reduce((a,r)=>a+(r.m||0),0);
 const placeAt=d=>PLACES.filter(p=>p[0]<=d+.01).pop()[1];
-function hud(){const n=S.res.length;$('boxes').hidden=S.phase==='start';if($('boxes').dataset.k!==n+S.phase){$('boxes').dataset.k=n+S.phase;$('boxes').innerHTML=Q.map((q,i)=>`<i class="${i<n?'full':i===n&&S.phase==='ask'?'now':''}"></i>`).join('');$('boxes').setAttribute('aria-label',`${n} of ${Q.length} questions answered, ${Q.length-n} left`)}$('hud').hidden=S.phase==='start';$('place').textContent=placeAt(pos);$('left').textContent=pos>=TOTAL-.1?'90 miles to Cuba':Math.round(TOTAL-pos)+' miles to the buoy';}
+function hud(){const n=S.res.length;$('boxes').hidden=S.phase==='start';if($('boxes').dataset.k!==n+S.phase){$('boxes').dataset.k=n+S.phase;$('boxes').innerHTML=Q.map((q,i)=>`<i class="${i<n?'full':i===n&&S.phase==='ask'?'now':''}"></i>`).join('');$('boxes').setAttribute('aria-label',`${n} of ${Q.length} questions answered, ${Q.length-n} left`)}$('hud').hidden=S.phase==='start';put('place',placeAt(pos));put('left',pos>=TOTAL-.1?'90 miles to Cuba':Math.round(TOTAL-pos)+' miles to the buoy');}
+function put(i,t){const e=$(i);if(e.textContent!==t)e.textContent=t}
 const DALE=`<b>¡Dale!</b><svg viewBox="0 0 118 138" aria-hidden="true"><path d="M3 138c1-22 15-31 35-34h42c20 3 34 12 35 34Z" fill="#17141f"/><path d="M42 102h34l-17 34Z" fill="#fff"/><path d="m54 108 5-4 5 4-2 5 4 25H52l4-25Z" fill="#17141f"/><path d="m38 104 4-3 17 35-9 2ZM80 104l-4-3-17 35 9 2Z" fill="#2d2838"/><path d="M46 88h26v15q-13 9-26 0Z" fill="#c98a5f"/><ellipse cx="23" cy="58" rx="6" ry="10" fill="#d4966a"/><ellipse cx="95" cy="58" rx="6" ry="10" fill="#d4966a"/><path d="M59 4c25 0 36 18 35 42-1 14-2 25-8 35-6 11-17 18-27 18s-21-7-27-18c-6-10-7-21-8-35C23 22 34 4 59 4Z" fill="#e3a679"/><path d="M40 16c6-6 16-8 23-6-9 1-16 5-21 12-3 3-5-2-2-6Z" fill="#fff" opacity=".6"/><path d="M28 68c2 18 15 31 31 31s29-13 31-31c-4 8-10 8-15 5-9-5-23-5-32 0-5 3-11 3-15-5Z" fill="#5d4334" opacity=".4"/><path d="M33 39q10-5 19-1M66 38q9-4 19 1" stroke="#33231b" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M23 49h72v4l-5 1c-1 10-6 15-15 15-8 0-12-5-14-13q-2-2-4 0c-2 8-6 13-14 13-9 0-14-5-15-15l-5-1Z" fill="#100d18"/><path d="m34 53 10-1-9 12q-3-5-1-11ZM66 53l9-1-8 10q-2-4-1-9Z" fill="#fff" opacity=".35"/><path d="M55 69q4 4 8 0" stroke="#b57750" stroke-width="2.5" fill="none" stroke-linecap="round"/><g class="mo"><path d="M45 77q14 4 29-1-2 15-14 15-12 0-15-14Z" fill="#4a1420"/><path d="M47 78q13 3 25-1l-2 5q-11 3-21 0Z" fill="#fff"/></g></svg>`;
 function dale(on){const e=$('dale');e.hidden=!on;e.innerHTML=on?DALE:''}
 function show(){$('driver').hidden=S.phase!=='start';dale(S.phase==='result'&&S.res[S.i]?.t===5);clearInterval(tick);({start,ask,result,end})[S.phase]();hud()}
@@ -275,9 +278,10 @@ const cp=(b,t)=>$(b).onclick=async()=>{try{await navigator.clipboard.writeText(t
 if(!S.prac)cp('cp',share);cp('cf',full);$('re').onclick=practice;if(S.prac)$('bk').onclick=()=>{if(location.hash)location.hash='';else home()}}
 
 /* ---------- scene ---------- */
-const cv=$('c'),g=cv.getContext('2d');let W=0,H=0;
-const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
+const cv=$('c'),g=cv.getContext('2d');let W=0,H=0,D=0,last=0,seen=true;
+const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(r.width===W&&r.height===H&&d===D)return;W=r.width;H=r.height;D=d;last=0;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
 const ro=new ResizeObserver(size);ro.observe(cv);size();
+new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting}).observe(cv);
 const h=n=>{const x=Math.sin(n*127.1+11.7)*43758.5453;return x-Math.floor(x)};
 const R=(x,y,w,hh,c)=>{g.fillStyle=c;g.fillRect(x,y,w,hh)};
 const RR=(x,y,w,hh,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,hh,r);g.fill()};
@@ -337,8 +341,12 @@ const mix=(a,b,t)=>{const f=i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parse
 const COL=['#f2f2ee','#b9bec2','#e0473f','#2f5fa8','#f08a2c','#2b2e31','#f7d046','#8fa39b'];
 let rush=0,nitro=0;
 function draw(now){
+ /* while the car is parked, half the frames are plenty; none when the scene is scrolled away */
+ requestAnimationFrame(draw); /* first, so one bad frame can't freeze the scene */
+ if(!drive&&(!seen||now-last<30))return;
+ last=now;
  if(!drive)rush=nitro=0;
- if(drive){const p=Math.min(1,(now-drive.t0)/drive.ms),e=drive.t===1?p+.9*Math.sin(p*8*Math.PI)/(8*Math.PI):p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; /* lowest tier lurches, the rest accelerate */
+ if(drive){const p=Math.max(0,Math.min(1,(now-drive.t0)/drive.ms)) /* a frame can be stamped just before the tap */,e=drive.t===1?p+.9*Math.sin(p*8*Math.PI)/(8*Math.PI):p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; /* lowest tier lurches, the rest accelerate */
   rush=drive.t<2?0:Math.sin(p*Math.PI)*(drive.t-1)/4;let go=e;nitro=0;
   if(drive.t===5){const u=Math.max(0,(p-.16)/.84);go=1-Math.pow(1-u,3);rush=Math.min(1,u/.07)*Math.pow(1-u,1.4);nitro=p<.16?.15+p*2.5:rush} /* #1 answer: charge, launch, settle */
   pos=drive.from+(drive.to-drive.from)*go;if(p>=1){pos=drive.to;drive=null}hud()}
@@ -390,7 +398,7 @@ function draw(now){
  if(nitro&&rush>.05)for(let i=0;i<22;i++){const k=i+Math.floor(now/45)*31,L=(90+h(k)*200)*cs;R(h(k+7)*(W+L)-L,H*(.16+h(k+3)*.76),L,1.5+h(k+5)*2,`rgba(255,255,255,${.5*rush})`)}
  if(S.phase!=='start')odo(Math.max(lx+LW*.5,H*.115*1.9+12),my-72*cs,pos);
  if(broke||sput)for(let i=0;i<16;i++){const q=(now/2300+i/16)%1,c=broke?62:172+(i%3)*18;C(lx+(150+q*88+Math.sin(i*2.4+q*5)*(4+q*12))*cs,my-(26+q*150)*cs,(7+q*30)*cs,`rgba(${c},${c},${c},${.78*Math.pow(1-q,1.2)})`)}
- requestAnimationFrame(draw)}
+}
 const boot=d=>{const o=d&&d.S;if(o&&SETS[o.set]&&(o.phase==='ask'||o.phase==='result')){S=o;Q=SETS[S.set];pos=sum();if(S.phase==='result')broke=!S.res[S.i].t;show()}else home();requestAnimationFrame(draw)};
 $('home').onclick=()=>{if(S.phase==='ask'&&!S.prac)left={day:S.day,i:S.i,ms:Math.max(0,deadline-Date.now())};home(true)};
 addEventListener('hashchange',()=>home());
